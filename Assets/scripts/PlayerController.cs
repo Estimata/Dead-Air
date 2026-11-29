@@ -6,6 +6,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Rigidbody body;
     [SerializeField] private Animator animator;
     [SerializeField] private float speed = 30;
+    [SerializeField] private float interactionRange = 1.5f;
     
     private InputSystem_Actions controls;
     private Vector2 direction;
@@ -15,6 +16,7 @@ public class PlayerController : MonoBehaviour
 
         controls.Player.Move.performed += OnMove;
         controls.Player.Move.canceled += OnMove;
+        controls.Player.Interact.performed += OnInteract;
     }
 
     private void Update() {
@@ -44,6 +46,37 @@ public class PlayerController : MonoBehaviour
     } 
 
     private void OnMove(InputAction.CallbackContext ctx) => direction = ctx.ReadValue<Vector2>();
+    private void OnInteract(InputAction.CallbackContext ctx) {
+        Collider2D[] hits = Physics2D.OverlapCircleAll(
+            transform.position,
+            interactionRange
+        );
+        Collider2D nearest = null;
+        float nearestDistance = float.MaxValue;
+
+        foreach (var hit in hits)
+        {
+            if (!hit.TryGetComponent<IInteractable>(out _))
+                continue;
+
+            float distance = Vector2.Distance(
+                transform.position,
+                hit.transform.position
+            );
+
+            if (distance < nearestDistance)
+            {
+                nearestDistance = distance;
+                nearest = hit;
+            }
+        }
+
+        if (nearest != null &&
+            nearest.TryGetComponent<IInteractable>(out var interactable))
+        {
+            interactable.Interact();
+        }
+    }
 
     private void OnEnable() => controls.Enable();
     private void OnDisable() => controls.Disable();
