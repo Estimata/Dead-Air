@@ -3,53 +3,52 @@ using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
-    [SerializeField] private Rigidbody body;
-    [SerializeField] private Animator animator;
-    [SerializeField] private float speed = 30;
-    [SerializeField] private float interactionRange = 1.5f;
+    [SerializeField] private Rigidbody2D _body;
+    [SerializeField] private Animator _animator;
+    [SerializeField] private float _speed = 5;
+    [SerializeField] private float _interactionRange = 1.5f;
     
-    private InputSystem_Actions controls;
-    private Vector2 direction;
+    private InputSystem_Actions _controls;
+    private Vector2 _direction;
 
     private void Awake() {
-        controls = new InputSystem_Actions();
+        _controls = new InputSystem_Actions();
 
-        controls.Player.Move.performed += OnMove;
-        controls.Player.Move.canceled += OnMove;
-        controls.Player.Interact.performed += OnInteract;
+        _controls.Player.Move.performed += OnMove;
+        _controls.Player.Move.canceled += OnMove;
+        _controls.Player.Interact.performed += OnInteract;
     }
 
     private void Update() {
-        switch (direction) {
+        switch (_direction) {
             case Vector2 v when v == Vector2.down:
-                animator.SetInteger("Direction", 0);
+                _animator.SetInteger("Direction", 0);
                 break;
 
             case Vector2 v when v == Vector2.up:
-                animator.SetInteger("Direction", 1);
+                _animator.SetInteger("Direction", 1);
                 break;
 
             case Vector2 v when v == Vector2.right:
-                animator.SetInteger("Direction", 2);
+                _animator.SetInteger("Direction", 2);
                 break;
 
             case Vector2 v when v == Vector2.left:
-                animator.SetInteger("Direction", 3);
+                _animator.SetInteger("Direction", 3);
                 break;
         }
     }
 
     private void FixedUpdate() {
-        Vector2 velocity = direction * speed * Time.fixedDeltaTime;
-        Vector3 movement = new Vector3(velocity.x, velocity.y, 0);
-        body.MovePosition(body.position + movement);
+        Vector2 velocity = _direction * _speed * Time.fixedDeltaTime;
+        _body.MovePosition(_body.position + velocity);
     } 
 
-    private void OnMove(InputAction.CallbackContext ctx) => direction = ctx.ReadValue<Vector2>();
-    private void OnInteract(InputAction.CallbackContext ctx) {
+    private void OnMove(InputAction.CallbackContext context) => _direction = context.ReadValue<Vector2>();
+    private void OnInteract(InputAction.CallbackContext context) {
         Collider2D[] hits = Physics2D.OverlapCircleAll(
             transform.position,
-            interactionRange
+            _interactionRange
         );
         Collider2D nearest = null;
         float nearestDistance = float.MaxValue;
@@ -74,11 +73,11 @@ public class PlayerController : MonoBehaviour
         if (nearest != null &&
             nearest.TryGetComponent<IInteractable>(out var interactable))
         {
-            interactable.Interact();
+            interactable.Interact(gameObject);
         }
     }
 
-    private void OnEnable() => controls.Enable();
-    private void OnDisable() => controls.Disable();
+    private void OnEnable() => _controls.Enable();
+    private void OnDisable() => _controls.Disable();
 
 }
