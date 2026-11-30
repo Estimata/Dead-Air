@@ -5,6 +5,9 @@ public class PlayerController : MonoBehaviour
 {
     [SerializeField] private Rigidbody2D _body;
     [SerializeField] private Animator _animator;
+    [SerializeField] private AntidoteInventory _antidoteInventory;
+    [SerializeField] private ToxicityController _toxicityController;
+
     [SerializeField] private float _speed = 5;
     [SerializeField] private float _interactionRange = 1.5f;
     
@@ -17,6 +20,7 @@ public class PlayerController : MonoBehaviour
         _controls.Player.Move.performed += OnMove;
         _controls.Player.Move.canceled += OnMove;
         _controls.Player.Interact.performed += OnInteract;
+        _controls.Player.ConsumeAntidote.performed += OnConsumeAntidote;
     }
 
     private void Update() {
@@ -74,6 +78,18 @@ public class PlayerController : MonoBehaviour
             nearest.TryGetComponent<IInteractable>(out var interactable))
         {
             interactable.Interact(gameObject);
+        }
+    }
+
+    public void OnConsumeAntidote(InputAction.CallbackContext context)
+    {
+        if (_antidoteInventory.HasAntidote())
+        {
+            _antidoteInventory.ConsumeAntidote();
+            _toxicityController.NeutralizeToxicity();
+        } else
+        {
+            Debug.Log("No antidote available to consume.");
         }
     }
 

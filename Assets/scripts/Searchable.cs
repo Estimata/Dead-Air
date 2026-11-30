@@ -23,7 +23,7 @@ public class Searchable : MonoBehaviour, IInteractable
                 break;
 
             case Item.Antidote:
-                if (interactor.TryGetComponent<AntidoteHandler>(out var antidoteHandler)) {
+                if (interactor.TryGetComponent<AntidoteInventory>(out var antidoteHandler)) {
                     if (!antidoteHandler.IsAntidoteFull()) {
                         antidoteHandler.AddAntidote();
 
