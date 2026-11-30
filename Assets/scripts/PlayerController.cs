@@ -11,6 +11,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float _speed = 5;
     [SerializeField] private float _interactionRange = 1.5f;
     
+    private bool _isPlaying = false;
     private InputSystem_Actions _controls;
     private Vector2 _direction;
 
@@ -48,8 +49,14 @@ public class PlayerController : MonoBehaviour
         _body.MovePosition(_body.position + velocity);
     } 
 
-    private void OnMove(InputAction.CallbackContext context) => _direction = context.ReadValue<Vector2>();
+    private void OnMove(InputAction.CallbackContext context) {
+        if (!_isPlaying) return;
+
+        _direction = context.ReadValue<Vector2>();
+    }
     private void OnInteract(InputAction.CallbackContext context) {
+        if (!_isPlaying) return;
+
         Collider2D[] hits = Physics2D.OverlapCircleAll(
             transform.position,
             _interactionRange
@@ -81,8 +88,9 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    public void OnConsumeAntidote(InputAction.CallbackContext context)
-    {
+    public void OnConsumeAntidote(InputAction.CallbackContext context) {
+        if (!_isPlaying) return;
+
         if (_antidoteInventory.HasAntidote())
         {
             _antidoteInventory.ConsumeAntidote();
@@ -93,7 +101,17 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    private void OnEnable() => _controls.Enable();
-    private void OnDisable() => _controls.Disable();
+    private void OnGameStateChanged(GameState.State newState) {
+        _isPlaying = newState == GameState.State.Playing;
+    }
+
+    private void OnEnable() {
+        _controls.Enable();
+        GameState.StateChanged += OnGameStateChanged;
+    }
+    private void OnDisable() {
+        _controls.Disable();
+        GameState.StateChanged -= OnGameStateChanged;
+    }
 
 }

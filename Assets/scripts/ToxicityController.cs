@@ -3,7 +3,7 @@ using System;
 
 public class ToxicityController : MonoBehaviour
 {
-    public event Action<float, float> OnToxicityChanged;
+    public event Action<float, float> ToxicityChanged;
     float _toxinTolerance = 1000;
     float _currentToxinLevel = 0;
     float _toxinExposureRate = 1;
@@ -12,19 +12,17 @@ public class ToxicityController : MonoBehaviour
     bool _isToxicExposureActive = false;
 
     void Start() {
-        OnToxicityChanged?.Invoke(_currentToxinLevel, _toxinTolerance);
-        StartToxicity(1);
+        ToxicityChanged?.Invoke(_currentToxinLevel, _toxinTolerance);
     }
-
+    
     void Update() {
         if (_toxinImunityTimer > 0) _toxinImunityTimer -= Time.deltaTime;
 
         if (_isToxicExposureActive && _toxinImunityTimer <= 0) {
             _currentToxinLevel += _toxinExposureRate * Time.deltaTime;
-            OnToxicityChanged?.Invoke(_currentToxinLevel, _toxinTolerance);
+            ToxicityChanged?.Invoke(_currentToxinLevel, _toxinTolerance);
             if (_currentToxinLevel >= _toxinTolerance) {
                 Debug.Log("Player has died from toxic exposure.");
-                // Handle player death due to toxicity here.
             }
         }
     }
@@ -42,6 +40,28 @@ public class ToxicityController : MonoBehaviour
     {
         _currentToxinLevel = 0;
         _toxinImunityTimer = _toxinImunityDuration;
-        OnToxicityChanged?.Invoke(_currentToxinLevel, _toxinTolerance);
+        ToxicityChanged?.Invoke(_currentToxinLevel, _toxinTolerance);
+    }
+
+    private void OnGameStateChanged(GameState.State newState)
+    {
+        if (newState == GameState.State.Playing)
+        {
+            StartToxicity(1);
+        }
+        else if (newState == GameState.State.Standby || newState == GameState.State.Stopped || newState == GameState.State.GameOver)
+        {
+            StopToxicity();
+        }
+    }
+
+    void OnEnable()
+    {
+        GameState.StateChanged += OnGameStateChanged;
+    }
+
+    void OnDisable()
+    {
+        GameState.StateChanged -= OnGameStateChanged;
     }
 }

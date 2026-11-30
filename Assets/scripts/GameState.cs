@@ -11,16 +11,16 @@ public class GameState: MonoBehaviour
         GameOver
     }
 
-    public static State Current = State.Standby;
+    public State Current = State.Standby;
 
-    public static event Action<State> OnStateChanged;
+    public static event Action<State> StateChanged;
 
-    public static void SetState(State newState)
+    public void SetState(State newState)
     {
         if (Current == newState)
             return;
 
         Current = newState;
-        OnStateChanged?.Invoke(Current);
+        StateChanged?.Invoke(Current);
     }
 }

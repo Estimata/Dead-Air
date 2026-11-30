@@ -7,15 +7,15 @@ public class AntidoteUI : MonoBehaviour
     [SerializeField] private AntidoteInventory _antidoteInventory;
     [SerializeField] private TMP_Text _antidoteCountText;
 
-    void UpdateUI(int currentAntidote) {
+    void OnAntidoteChanged(int currentAntidote) {
         _antidoteCountText.text = currentAntidote.ToString();
     }
 
     void OnEnable() {
-        _antidoteInventory.OnAntidoteChanged += UpdateUI;
+        _antidoteInventory.AntidoteChanged += OnAntidoteChanged;
     }
 
     void OnDisable() {
-        _antidoteInventory.OnAntidoteChanged -= UpdateUI;
+        _antidoteInventory.AntidoteChanged -= OnAntidoteChanged;
     }
 }
