@@ -52,7 +52,7 @@ public class Searchable : MonoBehaviour, IInteractable
                 _isInteractedWith = true;
 
                 // notify they find the quest item
-
+                Debug.Log("You got a Quest Item");
                 break;
         }
 
