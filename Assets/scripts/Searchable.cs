@@ -2,21 +2,29 @@ using UnityEngine;
 
 public class Searchable : MonoBehaviour, IInteractable
 {
-    private Item _heldItem;
+    [SerializeField] private GameObject _floatingSign;
+    private Item _heldItem = Item.None;
+    private bool _isInteractedWith = false;
 
     public void SetItem(Item item) {
         _heldItem = item;
     }
 
     public void Interact(GameObject interactor) {
+        if (_isInteractedWith) return;
+
         switch (_heldItem) {
             case Item.None:
+                _isInteractedWith = true;
+
                 // notify they find nothing
                 Debug.Log("You got nothing");
 
                 break;
 
             case Item.Misc:
+                _isInteractedWith = true;
+
                 // notify they find something useless
                 Debug.Log("You got a Miscellaneous Item");
 
@@ -26,6 +34,8 @@ public class Searchable : MonoBehaviour, IInteractable
                 if (interactor.TryGetComponent<AntidoteInventory>(out var antidoteHandler)) {
                     if (!antidoteHandler.IsAntidoteFull()) {
                         antidoteHandler.AddAntidote();
+                        
+                        _isInteractedWith = true;
 
                         // notify they find antidote
                         Debug.Log("You got an Antidote");
@@ -39,9 +49,13 @@ public class Searchable : MonoBehaviour, IInteractable
                 break;
 
             case Item.QuestItem:
+                _isInteractedWith = true;
+
                 // notify they find the quest item
 
                 break;
         }
+
+        if (_isInteractedWith) Destroy(_floatingSign);
     }
 }

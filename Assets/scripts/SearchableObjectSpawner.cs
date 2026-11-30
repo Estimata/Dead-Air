@@ -50,7 +50,8 @@ public class SearchableObjectSpawner : MonoBehaviour
         GameObject searchableObject = Instantiate(
             _searchableObjectPrefab, 
             _grassPositions[index], 
-            Quaternion.identity
+            Quaternion.identity,
+            transform
         );
 
         searchableObject.GetComponent<Searchable>().SetItem(item);
