@@ -1,7 +1,9 @@
 using UnityEngine;
+using System;
 
 public class ToxicityController : MonoBehaviour
 {
+    public event Action<float, float> OnToxicityChanged;
     float _toxinTolerance = 1000;
     float _currentToxinLevel = 0;
     float _toxinExposureRate = 1;
@@ -9,11 +11,17 @@ public class ToxicityController : MonoBehaviour
     float _toxinImunityTimer = 0;
     bool _isToxicExposureActive = false;
 
+    void Start() {
+        OnToxicityChanged?.Invoke(_currentToxinLevel, _toxinTolerance);
+        StartToxicity(1);
+    }
+
     void Update() {
         if (_toxinImunityTimer > 0) _toxinImunityTimer -= Time.deltaTime;
 
         if (_isToxicExposureActive && _toxinImunityTimer <= 0) {
             _currentToxinLevel += _toxinExposureRate * Time.deltaTime;
+            OnToxicityChanged?.Invoke(_currentToxinLevel, _toxinTolerance);
             if (_currentToxinLevel >= _toxinTolerance) {
                 Debug.Log("Player has died from toxic exposure.");
                 // Handle player death due to toxicity here.
@@ -34,10 +42,6 @@ public class ToxicityController : MonoBehaviour
     {
         _currentToxinLevel = 0;
         _toxinImunityTimer = _toxinImunityDuration;
+        OnToxicityChanged?.Invoke(_currentToxinLevel, _toxinTolerance);
     }
-
-    public int GetToxicityPercentage() {
-        return Mathf.RoundToInt((_currentToxinLevel / _toxinTolerance) * 100);
-    }
-
 }
