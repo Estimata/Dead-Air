@@ -9,11 +9,13 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private ToxicityController _toxicityController;
 
     [SerializeField] private float _speed = 5;
-    [SerializeField] private float _interactionRange = 1.5f;
+    public float InteractionRange = 1.5f;
     
     private bool _isPlaying = false;
     private InputSystem_Actions _controls;
     private Vector2 _direction;
+    private GameObject _searchedObject;
+    private IInteractable _interactable;
 
     private void Awake() {
         _controls = new InputSystem_Actions();
@@ -21,6 +23,7 @@ public class PlayerController : MonoBehaviour
         _controls.Player.Move.performed += OnMove;
         _controls.Player.Move.canceled += OnMove;
         _controls.Player.Interact.performed += OnInteract;
+        _controls.Player.Interact.canceled += OnInteract;
         _controls.Player.ConsumeAntidote.performed += OnConsumeAntidote;
     }
 
@@ -42,6 +45,13 @@ public class PlayerController : MonoBehaviour
                 _animator.SetInteger("Direction", 3);
                 break;
         }
+
+
+        if (_searchedObject && InteractionRange < Vector2.Distance(transform.position, _searchedObject.transform.position)) {
+                _interactable.StopInteraction(gameObject);
+                _interactable = null;
+                _searchedObject = null;
+        }
     }
 
     private void FixedUpdate() {
@@ -57,9 +67,17 @@ public class PlayerController : MonoBehaviour
     private void OnInteract(InputAction.CallbackContext context) {
         if (!_isPlaying) return;
 
+        if (_searchedObject && context.canceled) {
+            _interactable.StopInteraction(gameObject);
+            _interactable = null;
+            _searchedObject = null;
+
+            return;
+        }
+
         Collider2D[] hits = Physics2D.OverlapCircleAll(
             transform.position,
-            _interactionRange
+            InteractionRange
         );
         Collider2D nearest = null;
         float nearestDistance = float.MaxValue;
@@ -85,6 +103,8 @@ public class PlayerController : MonoBehaviour
             nearest.TryGetComponent<IInteractable>(out var interactable))
         {
             interactable.Interact(gameObject);
+            _searchedObject = nearest.gameObject;
+            _interactable = interactable;
         }
     }
 
