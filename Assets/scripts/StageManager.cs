@@ -19,6 +19,10 @@ public class StageManager : MonoBehaviour
     {
         _currentStage = Stage.Stage1;
         _gameState.SetState(GameState.State.Playing);
-        Debug.Log("Game Started. Current Stage: " + _currentStage);
+        PopupManager.Instance.ShowPopup(
+            "Stage 1\n" +
+            "Eksplorasi dan cari sesuatu yang berguna di area sekitar\n" +
+            "WASD untuk bergerak, klik kiri Mouse untuk berinteraksi dengan objek"
+        );
     }
 }
