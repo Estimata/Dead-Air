@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 using System.Collections.Generic;
 using UnityEngine.UI;
 using TMPro;
@@ -6,6 +7,9 @@ using TMPro;
 public class PopupManager : MonoBehaviour
 {
     public static PopupManager Instance { get; private set; }
+
+    public event Action PopupOpened;
+    public event Action PopupClosed;
 
     [SerializeField] private GameObject _popupPanel;
     [SerializeField] private TMP_Text _popupText;
@@ -22,7 +26,10 @@ public class PopupManager : MonoBehaviour
     {
         _popupMessages.Push(message);
         _popupText.text = _popupMessages.Peek();
+        
+        PopupOpened?.Invoke();
         _popupPanel.SetActive(true);
+
     }
 
     public void ClosePopup()
@@ -30,9 +37,13 @@ public class PopupManager : MonoBehaviour
         _popupMessages.Pop();
         if (_popupMessages.Count > 0) {
             _popupText.text = _popupMessages.Peek();
+
+            PopupOpened?.Invoke();
             return;
         }
 
+        PopupClosed?.Invoke();
         _popupPanel.SetActive(false);
+
     }
 }

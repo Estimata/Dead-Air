@@ -23,4 +23,19 @@ public class GameState: MonoBehaviour
         Current = newState;
         StateChanged?.Invoke(Current);
     }
+
+    private void OnPopupOpened() => SetState(State.Stopped);
+    private void OnPopupClosed() => SetState(State.Playing);
+
+    void OnEnable()
+    {
+        PopupManager.Instance.PopupOpened += OnPopupOpened;
+        PopupManager.Instance.PopupClosed += OnPopupClosed;
+    }
+
+    void OnDisable()
+    {
+        PopupManager.Instance.PopupOpened -= OnPopupOpened;
+        PopupManager.Instance.PopupClosed -= OnPopupClosed;
+    }
 }
