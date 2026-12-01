@@ -36,16 +36,14 @@ public class Searchable : MonoBehaviour, IInteractable
             case Item.None:
                 _isInteractedWith = true;
 
-                // notify they find nothing
-                Debug.Log("You got nothing");
+                NotificationManager.Instance.CreateNotification("Kamu tidak menemukan apa-apa");
 
                 break;
 
             case Item.Misc:
                 _isInteractedWith = true;
 
-                // notify they find something useless
-                Debug.Log("You got a Miscellaneous Item");
+                NotificationManager.Instance.CreateNotification("Kamu menemukan Item yang tidak berguna");
 
                 break;
 
@@ -56,13 +54,11 @@ public class Searchable : MonoBehaviour, IInteractable
                         
                         _isInteractedWith = true;
 
-                        // notify they find antidote
-                        Debug.Log("You got an Antidote");
+                        NotificationManager.Instance.CreateNotification("Kamu mendapatkan Antidot");
                     } else {
                         StopInteraction(_interactor);
 
-                        // notify they can't carry more antidotes
-                        Debug.Log("You can't carry more Antidotes");
+                        NotificationManager.Instance.CreateNotification("Kamu tidak dapat membawa lebih banyak Antidot");
                     }
                 }
 
@@ -71,8 +67,7 @@ public class Searchable : MonoBehaviour, IInteractable
             case Item.QuestItem:
                 _isInteractedWith = true;
 
-                // notify they find the quest item
-                Debug.Log("You got a Quest Item");
+                NotificationManager.Instance.CreateNotification("Kamu mendapatkan Item Quest");
                 break;
         }
 
