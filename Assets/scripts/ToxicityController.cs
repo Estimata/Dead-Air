@@ -21,9 +21,6 @@ public class ToxicityController : MonoBehaviour
         if (_isToxicExposureActive && _toxinImunityTimer <= 0) {
             _currentToxinLevel += _toxinExposureRate * Time.deltaTime;
             ToxicityChanged?.Invoke(_currentToxinLevel, _toxinTolerance);
-            if (_currentToxinLevel >= _toxinTolerance) {
-                Debug.Log("Player has died from toxic exposure.");
-            }
         }
     }
 

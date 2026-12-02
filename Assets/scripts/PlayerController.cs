@@ -8,7 +8,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private AntidoteInventory _antidoteInventory;
     [SerializeField] private ToxicityController _toxicityController;
 
-    [SerializeField] private float _speed = 5;
+    public float Speed = 5;
     public float InteractionRange = 1.5f;
     
     private bool _isPlaying = false;
@@ -55,7 +55,7 @@ public class PlayerController : MonoBehaviour
     }
 
     private void FixedUpdate() {
-        Vector2 velocity = _direction * _speed * Time.fixedDeltaTime;
+        Vector2 velocity = _direction * Speed * Time.fixedDeltaTime;
         _body.MovePosition(_body.position + velocity);
     } 
 

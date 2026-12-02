@@ -10,8 +10,7 @@ public class EscapePointController : MonoBehaviour, IInteractable
     [SerializeField] private TilemapPositionProvider _tilemapPositionProvider;
 
     private List<Vector3> _grassPositions = new();
-
-    private bool _inState2 = false;
+    
     private bool _isInteractedWith = false;
 
     void Awake() {
