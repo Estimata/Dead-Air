@@ -117,7 +117,7 @@ public class PlayerController : MonoBehaviour
             _toxicityController.NeutralizeToxicity();
         } else
         {
-            Debug.Log("No antidote available to consume.");
+            NotificationManager.Instance.CreateNotification("Kamu tidak memiliki antidote");
         }
     }
 

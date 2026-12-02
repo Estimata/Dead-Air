@@ -5,13 +5,15 @@ using System.Collections.Generic;
 public class EscapePointController : MonoBehaviour, IInteractable
 {
     public event Action Escaped;
+    public event Action EscapePointFound;
 
     [SerializeField] private InteractionProgressHandler _progressHandler;
     [SerializeField] private TilemapPositionProvider _tilemapPositionProvider;
 
     private List<Vector3> _grassPositions = new();
-    
+
     private bool _isInteractedWith = false;
+    private bool _escapePointFound = false;
 
     void Awake() {
         _grassPositions = _tilemapPositionProvider.GetGrassTilePositions();
@@ -29,6 +31,11 @@ public class EscapePointController : MonoBehaviour, IInteractable
 
     public void Interact(GameObject interactor)
     {
+        if (!_escapePointFound) {
+            _escapePointFound = true;
+            EscapePointFound?.Invoke();
+        }
+        
         if (
             StageManager.CurrentStage == StageManager.Stage.Stage2 && 
             !_isInteractedWith

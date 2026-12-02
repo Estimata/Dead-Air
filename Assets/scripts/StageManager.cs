@@ -13,6 +13,8 @@ public class StageManager : MonoBehaviour
 
     [SerializeField] private GameState _gameState;
     [SerializeField] private SearchableObjectSpawner _searchableObjectSpawner;
+    [SerializeField] private EscapePointController _escapePointController;
+    [SerializeField] private ToxicityController _toxicityController;
 
     public static Stage CurrentStage = Stage.Stage0;
 
@@ -35,12 +37,29 @@ public class StageManager : MonoBehaviour
 
         if (CurrentStage == Stage.Stage1 && _seachedCounter >= 5) {
             CurrentStage = Stage.Stage2;
+            _toxicityController.StartToxicity(1);
+            PopupManager.Instance.ShowPopup("Cepat cari jalan keluar!");
             PopupManager.Instance.ShowPopup(
                 "Stage 2\n\n" +
                 "Kamu berjalan tanpa arah tidak tahu apa yang sedang terjadi\n" +
-                "Kamu mulai merasa ada yang aneh dengan udara di sekitar, sepertinya ada yang dengan udara sekitar\n" +
-                "Cepat cari jalan keluar!\n"
+                "Kamu mulai merasa ada yang aneh dengan udara di sekitar"
+            );
+        }
+    }
 
+    private void OnEscapePointFound() {
+        if (CurrentStage == Stage.Stage2) {
+            CurrentStage = Stage.Stage3;
+            _toxicityController.StartToxicity(1.5f);
+            PopupManager.Instance.ShowPopup(
+                "Hati-hati, ada makluk aneh!\n" +
+                "Tapi sepertinya dia tidak mengejar jika kamu tidak mendekatinya"
+            );
+            PopupManager.Instance.ShowPopup(
+                "Stage 3\n\n" +
+                "Kamu berhasil menemukan jalan keluar dari area beracun\n" +
+                "Tapi jalan keluar ini tidak bisa digunakan\n" +
+                "Pasti ada barang yang bisa membantu!"
             );
         }
     }
@@ -48,10 +67,12 @@ public class StageManager : MonoBehaviour
     void OnEnable()
     {
         _searchableObjectSpawner.Searched += OnSearchableSearched;
+        _escapePointController.EscapePointFound += OnEscapePointFound;
     }
 
     void OnDisable()
     {
         _searchableObjectSpawner.Searched -= OnSearchableSearched;
+        _escapePointController.EscapePointFound -= OnEscapePointFound;
     }
 }

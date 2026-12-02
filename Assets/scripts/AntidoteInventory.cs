@@ -5,7 +5,7 @@ public class AntidoteInventory : MonoBehaviour
 {
     public event Action<int> AntidoteChanged;
     private int _max_antidote = 5;
-    private int _current_antidote = 5;
+    private int _current_antidote = 0;
 
     void Start() {
         AntidoteChanged?.Invoke(_current_antidote);

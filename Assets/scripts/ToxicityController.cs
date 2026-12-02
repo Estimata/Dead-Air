@@ -44,8 +44,23 @@ public class ToxicityController : MonoBehaviour
     {
         if (newState == GameState.State.Playing)
         {
-            StartToxicity(1);
+            if (StageManager.CurrentStage == StageManager.Stage.Stage2)
+            {
+                StartToxicity(1);
+            } else if (StageManager.CurrentStage == StageManager.Stage.Stage3)
+            {
+                StartToxicity(1.5f);
+            } else if (StageManager.CurrentStage == StageManager.Stage.Stage4)
+            {
+                StartToxicity(2);
+            }
+
+
         }
+        if (
+            newState == GameState.State.Playing &&
+            StageManager.CurrentStage != StageManager.Stage.Stage2
+        ) StartToxicity(1);
         else if (newState == GameState.State.Standby || newState == GameState.State.Stopped || newState == GameState.State.GameOver)
         {
             StopToxicity();
