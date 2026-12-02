@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections.Generic;
 
 public class PlayerController : MonoBehaviour
 {
@@ -9,22 +10,23 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private ToxicityController _toxicityController;
 
     public float Speed = 5;
-    public float InteractionRange = 1.5f;
+    public float InteractionRange = 3.5f;
     
     private bool _isPlaying = false;
     private InputSystem_Actions _controls;
     private Vector2 _direction;
-    private GameObject _searchedObject;
+    private GameObject _interactedObject;
     private IInteractable _interactable;
+
+    private List<IInteractable> _interactablesInRange = new();
 
     private void Awake() {
         _controls = new InputSystem_Actions();
 
         _controls.Player.Move.performed += OnMove;
         _controls.Player.Move.canceled += OnMove;
-        _controls.Player.Interact.performed += OnInteract;
-        _controls.Player.Interact.canceled += OnInteract;
         _controls.Player.ConsumeAntidote.performed += OnConsumeAntidote;
+        _controls.UI.Click.performed += OnInteract;
     }
 
     private void Update() {
@@ -47,10 +49,8 @@ public class PlayerController : MonoBehaviour
         }
 
 
-        if (_searchedObject && InteractionRange < Vector2.Distance(transform.position, _searchedObject.transform.position)) {
+        if (_interactedObject && InteractionRange < Vector2.Distance(transform.position, _interactedObject.transform.position)) {
                 _interactable.StopInteraction(gameObject);
-                _interactable = null;
-                _searchedObject = null;
         }
     }
 
@@ -64,47 +64,42 @@ public class PlayerController : MonoBehaviour
 
         _direction = context.ReadValue<Vector2>();
     }
-    private void OnInteract(InputAction.CallbackContext context) {
-        if (!_isPlaying) return;
 
-        if (_searchedObject && context.canceled) {
-            _interactable.StopInteraction(gameObject);
-            _interactable = null;
-            _searchedObject = null;
+    private void OnInteract(InputAction.CallbackContext context)
+    {
+        if (!_isPlaying) return;
+        if (!context.ReadValueAsButton()) {
+            if (_interactable != null) _interactable.StopInteraction(gameObject);
 
             return;
         }
+        
+        Vector2 mousePosition = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+        RaycastHit2D hitOnClick = Physics2D.Raycast(mousePosition, Vector2.zero);
 
-        Collider2D[] hits = Physics2D.OverlapCircleAll(
+        if (!hitOnClick.collider) return;
+
+        Collider2D[] hitInRange = Physics2D.OverlapCircleAll(
             transform.position,
             InteractionRange
         );
-        Collider2D nearest = null;
-        float nearestDistance = float.MaxValue;
 
-        foreach (var hit in hits)
+        IInteractable interactableOnClick = hitOnClick.collider.GetComponent<IInteractable>();
+        
+        _interactablesInRange.Clear();
+        foreach (var hit in hitInRange)
         {
-            if (!hit.TryGetComponent<IInteractable>(out _))
-                continue;
-
-            float distance = Vector2.Distance(
-                transform.position,
-                hit.transform.position
-            );
-
-            if (distance < nearestDistance)
+            if (hit.TryGetComponent<IInteractable>(out var interactable))
             {
-                nearestDistance = distance;
-                nearest = hit;
+                _interactablesInRange.Add(interactable);
             }
         }
 
-        if (nearest != null &&
-            nearest.TryGetComponent<IInteractable>(out var interactable))
+        if (_interactablesInRange.Contains(interactableOnClick))
         {
-            interactable.Interact(gameObject);
-            _searchedObject = nearest.gameObject;
-            _interactable = interactable;
+            interactableOnClick.Interact(gameObject);
+            _interactedObject = hitOnClick.collider.gameObject;
+            _interactable = interactableOnClick;
         }
     }
 

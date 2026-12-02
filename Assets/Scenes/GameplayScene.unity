@@ -393,6 +393,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _gameState: {fileID: 159300936}
   _searchableObjectSpawner: {fileID: 1236576199}
+  _escapePointController: {fileID: 411639553}
+  _toxicityController: {fileID: 1635662046}
 --- !u!114 &159300936
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -227234,8 +227236,6 @@ MonoBehaviour:
   _visionOverlay: {fileID: 827444653}
   _visionMaterial: {fileID: 2100000, guid: 33e45f4f19ce15641a64296945b05393, type: 2}
   _toxicityController: {fileID: 1635662046}
-  _maxRadius: 0.75
-  _minRadius: 0.18
 --- !u!114 &827444653
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -228607,8 +228607,8 @@ MonoBehaviour:
   _animator: {fileID: 1635662040}
   _antidoteInventory: {fileID: 1635662043}
   _toxicityController: {fileID: 1635662046}
-  _speed: 5
-  InteractionRange: 1.5
+  Speed: 5
+  InteractionRange: 3.5
 --- !u!95 &1635662040
 Animator:
   serializedVersion: 7
