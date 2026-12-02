@@ -1,25 +1,23 @@
 using UnityEngine;
 using UnityEngine.Tilemaps;
+using System;
 using System.Collections.Generic;
 
 public class SearchableObjectSpawner : MonoBehaviour
 {
+    public event Action<Searchable> Searched;
+
     [SerializeField] private GameObject _searchableObjectPrefab;
-    [SerializeField] private Tilemap _grassTiles;
+    [SerializeField] private TilemapPositionProvider _tilemapPositionProvider;
 
     [SerializeField] private int _emptyObjectAmount = 5;
     [SerializeField] private int _miscObjectAmount = 3;
     [SerializeField] private int _antidoteAmount = 2;
 
     private List<Vector3> _grassPositions = new();
-    private List<Vector3> _takenPositions = new();
 
     void Awake() {
-        AddGrassTilePositions();
-    }
-
-    void Start() {
-        SpawnSearchableObjects();
+        _grassPositions = _tilemapPositionProvider.GetGrassTilePositions();
     }
 
     public void SpawnQuestSearchableObject() {
@@ -31,8 +29,6 @@ public class SearchableObjectSpawner : MonoBehaviour
     public void SpawnSearchableObjects() {
         if (!CanGenerateSearchableObjects()) return;
 
-        _takenPositions.Clear();
-
         for (int i = 0; i < _emptyObjectAmount; i++) CreateSearchableObject(Item.None);
         for (int i = 0; i < _miscObjectAmount; i++) CreateSearchableObject(Item.Misc);
         for (int i = 0; i < _antidoteAmount; i++) CreateSearchableObject(Item.Antidote);
@@ -41,11 +37,11 @@ public class SearchableObjectSpawner : MonoBehaviour
     private void CreateSearchableObject(Item item) {
         int index = 0;
         do {
-            index = Random.Range(0, _grassPositions.Count);
+            index = UnityEngine.Random.Range(0, _grassPositions.Count);
 
-        } while (_takenPositions.Contains(_grassPositions[index]));
+        } while (_tilemapPositionProvider.TakenPositions.Contains(_grassPositions[index]));
 
-        _takenPositions.Add(_grassPositions[index]);
+        _tilemapPositionProvider.TakenPositions.Add(_grassPositions[index]);
 
         GameObject searchableObject = Instantiate(
             _searchableObjectPrefab, 
@@ -54,15 +50,9 @@ public class SearchableObjectSpawner : MonoBehaviour
             transform
         );
 
-        searchableObject.GetComponent<Searchable>().SetItem(item);
-    }
-
-    private void AddGrassTilePositions() {
-        BoundsInt bounds = _grassTiles.cellBounds;
-
-        foreach (Vector3Int position in bounds.allPositionsWithin) {
-            Vector3 grassPosition = _grassTiles.GetCellCenterWorld(position);
-            _grassPositions.Add(grassPosition);
+        if (searchableObject.TryGetComponent<Searchable>(out var searchable)) {
+            searchable.SetItem(item);
+            searchable.Searched += () => Searched?.Invoke(searchable);
         }
     }
 

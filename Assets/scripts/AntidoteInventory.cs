@@ -14,13 +14,11 @@ public class AntidoteInventory : MonoBehaviour
     public void AddAntidote() {
         if (_current_antidote < _max_antidote) _current_antidote += 1;
         AntidoteChanged?.Invoke(_current_antidote);
-        Debug.Log($"Current Antidote: {_current_antidote}");
     }
 
     public void ConsumeAntidote() {
         if (_current_antidote > 0) _current_antidote -= 1;
         AntidoteChanged?.Invoke(_current_antidote);
-        Debug.Log($"Current Antidote: {_current_antidote}");
     }
 
     public bool IsAntidoteFull() {

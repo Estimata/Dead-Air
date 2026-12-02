@@ -1,7 +1,10 @@
 using UnityEngine;
+using System;
 
 public class Searchable : MonoBehaviour, IInteractable
 {
+    public event Action Searched;
+
     [SerializeField] private GameObject _floatingSign;
     [SerializeField] private InteractionProgressHandler _progressHandler;
     private Item _heldItem = Item.None;
@@ -35,6 +38,7 @@ public class Searchable : MonoBehaviour, IInteractable
         switch (_heldItem) {
             case Item.None:
                 _isInteractedWith = true;
+                Searched?.Invoke();
 
                 NotificationManager.Instance.CreateNotification("Kamu tidak menemukan apa-apa");
 
@@ -42,6 +46,7 @@ public class Searchable : MonoBehaviour, IInteractable
 
             case Item.Misc:
                 _isInteractedWith = true;
+                Searched?.Invoke();
 
                 NotificationManager.Instance.CreateNotification("Kamu menemukan Item yang tidak berguna");
 
@@ -53,6 +58,7 @@ public class Searchable : MonoBehaviour, IInteractable
                         antidoteHandler.AddAntidote();
                         
                         _isInteractedWith = true;
+                        Searched?.Invoke();
 
                         NotificationManager.Instance.CreateNotification("Kamu mendapatkan Antidot");
                     } else {
@@ -66,7 +72,7 @@ public class Searchable : MonoBehaviour, IInteractable
 
             case Item.QuestItem:
                 _isInteractedWith = true;
-
+                Searched?.Invoke();
                 NotificationManager.Instance.CreateNotification("Kamu mendapatkan Item Quest");
                 break;
         }

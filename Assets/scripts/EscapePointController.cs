@@ -1,0 +1,59 @@
+using UnityEngine;
+using System;
+using System.Collections.Generic;
+
+public class EscapePointController : MonoBehaviour, IInteractable
+{
+    public event Action Escaped;
+
+    [SerializeField] private InteractionProgressHandler _progressHandler;
+    [SerializeField] private TilemapPositionProvider _tilemapPositionProvider;
+
+    private List<Vector3> _grassPositions = new();
+
+    private bool _inState2 = false;
+    private bool _isInteractedWith = false;
+
+    void Awake() {
+        _grassPositions = _tilemapPositionProvider.GetGrassTilePositions();
+    }
+
+    void Start() {
+        PutEscapePointRandomly();
+    }
+
+    void Update()
+    {
+        if (_isInteractedWith) return;
+        if (_progressHandler.IsFinished()) Escape();
+    }
+
+    public void Interact(GameObject interactor)
+    {
+        if (
+            StageManager.CurrentStage == StageManager.Stage.Stage2 && 
+            !_isInteractedWith
+        ) _progressHandler.StartProgressing();
+    }
+
+    public void StopInteraction(GameObject interactor)
+    {
+        _progressHandler.StopProgressing();
+    }
+
+    private void PutEscapePointRandomly()
+    {
+        do {
+            int index = UnityEngine.Random.Range(0, _grassPositions.Count);
+            transform.position = _grassPositions[index];
+
+        } while (_tilemapPositionProvider.TakenPositions.Contains(transform.position));
+    }
+
+    private void Escape()
+    {
+        Debug.Log("Escape point reached!");
+        _isInteractedWith = true;
+        Escaped?.Invoke();
+    }
+}
