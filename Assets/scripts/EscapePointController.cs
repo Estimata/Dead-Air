@@ -40,7 +40,7 @@ public class EscapePointController : MonoBehaviour, IInteractable
         
         if (interactor.TryGetComponent<QuestItemHandler>(out var questItemHandler)) {
             if (!questItemHandler.HasQuestItem()) {
-                NotificationManager.Instance.CreateNotification("Kamu tidak memiliki Item Quest untuk membuka jalan keluar");
+                NotificationManager.Instance.CreateNotification("Kamu tidak memiliki Quest Item untuk membuka jalan keluar");
                 return;
             }
         }

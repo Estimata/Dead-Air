@@ -8,11 +8,11 @@ public class EnemyController : MonoBehaviour
         AlwaysChase
     }
 
-    public EnemyMode mode = EnemyMode.Roaming;
+    public EnemyMode _currentMode = EnemyMode.Roaming;
 
-    [SerializeField] private Transform player;
     [SerializeField] private Rigidbody2D _body;
 
+    private Transform _target;
     private float _roamSpeed = 1.5f;
     private float _chaseSpeed = 3.5f;
     private float _detectionRange = 8f;
@@ -29,13 +29,13 @@ public class EnemyController : MonoBehaviour
     {
         if (GameState.CurrentState != GameState.State.Playing) return;
 
-        if (mode == EnemyMode.AlwaysChase)
+        if (_currentMode == EnemyMode.AlwaysChase)
         {
             _isChasing = true;
             return;
         }
 
-        float distance = Vector2.Distance(transform.position, player.position);
+        float distance = Vector2.Distance(transform.position, _target.position);
 
         if (!_isChasing && distance <= _detectionRange) _isChasing = true;
         else if (_isChasing && distance >= _loseRange)
@@ -58,7 +58,7 @@ public class EnemyController : MonoBehaviour
         Vector2 velocity = Vector2.zero;
         if (_isChasing)
         {
-            Vector2 direction = ((Vector2)player.position - _body.position).normalized;
+            Vector2 direction = ((Vector2)_target.position - _body.position).normalized;
             velocity = direction * _chaseSpeed * Time.fixedDeltaTime;
             _body.MovePosition(_body.position + velocity);
         }
@@ -68,6 +68,8 @@ public class EnemyController : MonoBehaviour
             _body.MovePosition(_body.position + velocity);
         }
     }
+
+    public void SetTarget(Transform target) => _target = target;
 
     void PickNewRoamDirection()
     {
@@ -81,10 +83,16 @@ public class EnemyController : MonoBehaviour
 
         Vector2 randomDir = Random.insideUnitCircle.normalized;
 
-        Vector2 toPlayer = ((Vector2)player.position - _body.position).normalized;
+        Vector2 toPlayer = ((Vector2)_target.position - _body.position).normalized;
         _roamDir = Vector2.Lerp(randomDir, toPlayer, _driftToPlayer).normalized;
     }
 
+    public void SetEnemyMode(EnemyMode newMode) {
+        // if (newMode == EnemyMode.AlwaysChase) _chaseSpeed = 1.5f;
+        // if (newMode == EnemyMode.Roaming) _chaseSpeed = 3.5f;
+        _currentMode = newMode;
+
+    }
     void OnTriggerStay2D(Collider2D collision)
     {
         if (!collision.CompareTag("Player")) return;

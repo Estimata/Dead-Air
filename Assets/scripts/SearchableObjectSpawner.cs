@@ -21,7 +21,6 @@ public class SearchableObjectSpawner : MonoBehaviour
     }
 
     public void SpawnQuestSearchableObject() {
-        // Meh, can deal with the unlikely case someday.
         if (!CanGenerateSearchableObjects()) return;
 
         CreateSearchableObject(Item.QuestItem);

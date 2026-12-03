@@ -13,6 +13,7 @@ public class StageManager : MonoBehaviour
 
     [SerializeField] private GameState _gameState;
     [SerializeField] private SearchableObjectSpawner _searchableObjectSpawner;
+    [SerializeField] private EnemySpawner _enemySpawner;
     [SerializeField] private EscapePointController _escapePointController;
     [SerializeField] private ToxicityController _toxicityController;
 
@@ -27,6 +28,7 @@ public class StageManager : MonoBehaviour
         _searchableObjectSpawner.SpawnSearchableObjects();
         PopupManager.Instance.ShowPopup(
             "WASD untuk bergerak\n" +
+            "Shift untuk lari\n" +
             "Klik kiri untuk berinteraksi\n" +
             "Spasi untuk mengkonsumsi antidote"
         );
@@ -52,6 +54,7 @@ public class StageManager : MonoBehaviour
 
         if (CurrentStage == Stage.Stage3 && searchable.IsHeldQuestItem()) {
             CurrentStage = Stage.Stage4;
+            _enemySpawner.ChaseModeActivated();
             _toxicityController.StartToxicity(3.0f);
             PopupManager.Instance.ShowPopup("Makluk aneh itu terus mengejarmu, berhati-hatilah!");
             PopupManager.Instance.ShowPopup(
@@ -66,6 +69,7 @@ public class StageManager : MonoBehaviour
         if (CurrentStage == Stage.Stage2) {
             CurrentStage = Stage.Stage3;
             _searchableObjectSpawner.SpawnQuestSearchableObject();
+            _enemySpawner.SpawnEnemies();
             _toxicityController.StartToxicity(4.5f);
             PopupManager.Instance.ShowPopup(
                 "Hati-hati, ada makluk aneh!\n" +
