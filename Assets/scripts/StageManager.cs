@@ -49,6 +49,17 @@ public class StageManager : MonoBehaviour
                 "Kamu mulai merasa ada yang aneh dengan udara di sekitar"
             );
         }
+
+        if (CurrentStage == Stage.Stage3 && searchable.IsHeldItemQuestItem()) {
+            CurrentStage = Stage.Stage4;
+            _toxicityController.StartToxicity(2.0f);
+            PopupManager.Instance.ShowPopup("Makluk aneh itu terus mengejarmu, berhati-hatilah!");
+            PopupManager.Instance.ShowPopup(
+                "Stage 4\n\n" +
+                "Kamu berhasil menemukan barang yang berguna untuk membuka jalan keluar\n" +
+                "Cepat kembali dan keluar dari sini!"
+            );
+        }
     }
 
     private void OnEscapePointFound() {
@@ -69,15 +80,22 @@ public class StageManager : MonoBehaviour
         }
     }
 
+    private void OnEscaped()
+    {
+        _gameState.SetState(GameState.State.Win);
+    }
+
     void OnEnable()
     {
         _searchableObjectSpawner.Searched += OnSearchableSearched;
         _escapePointController.EscapePointFound += OnEscapePointFound;
+        _escapePointController.Escaped += OnEscaped;
     }
 
     void OnDisable()
     {
         _searchableObjectSpawner.Searched -= OnSearchableSearched;
         _escapePointController.EscapePointFound -= OnEscapePointFound;
+        _escapePointController.Escaped -= OnEscaped;
     }
 }

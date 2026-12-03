@@ -75,7 +75,7 @@ public class Searchable : MonoBehaviour, IInteractable
                 if (_interactor.TryGetComponent<QuestItemHandler>(out var questItemHandler)) {
                     questItemHandler.ObtainQuestItem();
                 }
-                
+
                 Searched?.Invoke();
                 PopupManager.Instance.ShowPopup("Kamu menemukan Item yang bisa digunakan untuk membuka jalan keluar");
 
@@ -83,5 +83,9 @@ public class Searchable : MonoBehaviour, IInteractable
         }
 
         if (_isInteractedWith) Destroy(_floatingSign);
+    }
+
+    public bool IsHeldItemQuestItem() {
+        return _heldItem == Item.QuestItem;
     }
 }

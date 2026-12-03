@@ -55,11 +55,12 @@ public class ToxicityController : MonoBehaviour
                 StartToxicity(2);
             }
         }
-
-        else if (newState == GameState.State.Standby || newState == GameState.State.Stopped || newState == GameState.State.GameOver)
-        {
-            StopToxicity();
-        }
+        else if (
+            newState == GameState.State.Standby || 
+            newState == GameState.State.Stopped || 
+            newState == GameState.State.Win || 
+            newState == GameState.State.Lose
+        ) StopToxicity();
     }
 
     void OnEnable()

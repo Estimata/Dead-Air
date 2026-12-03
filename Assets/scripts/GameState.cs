@@ -8,7 +8,8 @@ public class GameState: MonoBehaviour
         Standby,
         Playing,
         Stopped,
-        GameOver
+        Win,
+        Lose
     }
 
     public static State CurrentState = State.Standby;
