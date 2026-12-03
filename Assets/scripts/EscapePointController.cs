@@ -31,15 +31,21 @@ public class EscapePointController : MonoBehaviour, IInteractable
 
     public void Interact(GameObject interactor)
     {
+        if (StageManager.CurrentStage == StageManager.Stage.Stage1) return;
+        
         if (!_escapePointFound) {
             _escapePointFound = true;
             EscapePointFound?.Invoke();
         }
         
-        if (
-            StageManager.CurrentStage == StageManager.Stage.Stage2 && 
-            !_isInteractedWith
-        ) _progressHandler.StartProgressing();
+        if (interactor.TryGetComponent<QuestItemHandler>(out var questItemHandler)) {
+            if (!questItemHandler.HasQuestItem()) {
+                NotificationManager.Instance.CreateNotification("Kamu tidak memiliki Item Quest untuk membuka jalan keluar");
+                return;
+            }
+        }
+
+        if (!_isInteractedWith) _progressHandler.StartProgressing();
     }
 
     public void StopInteraction(GameObject interactor)

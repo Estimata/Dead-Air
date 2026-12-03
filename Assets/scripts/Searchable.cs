@@ -72,8 +72,13 @@ public class Searchable : MonoBehaviour, IInteractable
 
             case Item.QuestItem:
                 _isInteractedWith = true;
+                if (_interactor.TryGetComponent<QuestItemHandler>(out var questItemHandler)) {
+                    questItemHandler.ObtainQuestItem();
+                }
+                
                 Searched?.Invoke();
-                NotificationManager.Instance.CreateNotification("Kamu mendapatkan Item Quest");
+                PopupManager.Instance.ShowPopup("Kamu menemukan Item yang bisa digunakan untuk membuka jalan keluar");
+
                 break;
         }
 

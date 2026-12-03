@@ -54,6 +54,7 @@ public class StageManager : MonoBehaviour
     private void OnEscapePointFound() {
         if (CurrentStage == Stage.Stage2) {
             CurrentStage = Stage.Stage3;
+            _searchableObjectSpawner.SpawnQuestSearchableObject();
             _toxicityController.StartToxicity(1.5f);
             PopupManager.Instance.ShowPopup(
                 "Hati-hati, ada makluk aneh!\n" +
