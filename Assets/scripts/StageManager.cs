@@ -26,9 +26,13 @@ public class StageManager : MonoBehaviour
         _gameState.SetState(GameState.State.Playing);
         _searchableObjectSpawner.SpawnSearchableObjects();
         PopupManager.Instance.ShowPopup(
+            "WASD untuk bergerak\n" +
+            "Klik kiri untuk berinteraksi\n" +
+            "Spasi untuk mengkonsumsi antidote"
+        );
+        PopupManager.Instance.ShowPopup(
             "Stage 1\n\n" +
-            "Eksplorasi dan cari sesuatu yang berguna di area sekitar\n" +
-            "WASD untuk bergerak, klik kiri Mouse untuk berinteraksi dengan objek"
+            "Eksplorasi dan cari sesuatu yang berguna di area sekitar"
         );
     }
 

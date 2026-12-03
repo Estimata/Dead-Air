@@ -25,8 +25,9 @@ public class PlayerController : MonoBehaviour
 
         _controls.Player.Move.performed += OnMove;
         _controls.Player.Move.canceled += OnMove;
+        _controls.Player.Interact.performed += OnInteract;
+        _controls.Player.Interact.canceled += OnInteract;
         _controls.Player.ConsumeAntidote.performed += OnConsumeAntidote;
-        _controls.UI.Click.performed += OnInteract;
     }
 
     private void Update() {
@@ -68,8 +69,8 @@ public class PlayerController : MonoBehaviour
     private void OnInteract(InputAction.CallbackContext context)
     {
         if (!_isPlaying) return;
-        if (!context.ReadValueAsButton()) {
-            if (_interactable != null) _interactable.StopInteraction(gameObject);
+        if (context.canceled) {
+            _interactable?.StopInteraction(gameObject);
 
             return;
         }
@@ -124,6 +125,7 @@ public class PlayerController : MonoBehaviour
         _controls.Enable();
         GameState.StateChanged += OnGameStateChanged;
     }
+    
     private void OnDisable() {
         _controls.Disable();
         GameState.StateChanged -= OnGameStateChanged;

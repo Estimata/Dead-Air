@@ -11,17 +11,17 @@ public class GameState: MonoBehaviour
         GameOver
     }
 
-    public State Current = State.Standby;
+    public static State CurrentState = State.Standby;
 
     public static event Action<State> StateChanged;
 
     public void SetState(State newState)
     {
-        if (Current == newState)
+        if (CurrentState == newState)
             return;
 
-        Current = newState;
-        StateChanged?.Invoke(Current);
+        CurrentState = newState;
+        StateChanged?.Invoke(CurrentState);
     }
 
     private void OnPopupOpened() => SetState(State.Stopped);
