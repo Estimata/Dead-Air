@@ -9,9 +9,12 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private AntidoteInventory _antidoteInventory;
     [SerializeField] private ToxicityController _toxicityController;
 
-    public float Speed = 5;
+    private float _maxSpeed = 5f;
+    private float _currentSpeed = 5f;
+    private float _sprintSpeedMultiply = 1.5f;
     public float InteractionRange = 3.5f;
-    
+
+    private bool _isSprinting = false;
     private bool _isPlaying = false;
     private InputSystem_Actions _controls;
     private Vector2 _direction;
@@ -25,6 +28,8 @@ public class PlayerController : MonoBehaviour
 
         _controls.Player.Move.performed += OnMove;
         _controls.Player.Move.canceled += OnMove;
+        _controls.Player.Sprint.performed += OnSprint;
+        _controls.Player.Sprint.canceled += OnSprint;
         _controls.Player.Interact.performed += OnInteract;
         _controls.Player.Interact.canceled += OnInteract;
         _controls.Player.ConsumeAntidote.performed += OnConsumeAntidote;
@@ -60,7 +65,11 @@ public class PlayerController : MonoBehaviour
     private void FixedUpdate() {
         if (!_isPlaying) return;
 
-        Vector2 velocity = _direction * Speed * Time.fixedDeltaTime;
+        Vector2 velocity = Vector2.zero;
+        if (_isSprinting) {
+            velocity = _direction * _currentSpeed * _sprintSpeedMultiply * Time.fixedDeltaTime;  
+        } else velocity = _direction * _currentSpeed * Time.fixedDeltaTime;
+
         _body.MovePosition(_body.position + velocity);
     } 
 
@@ -68,6 +77,20 @@ public class PlayerController : MonoBehaviour
         if (!_isPlaying) return;
 
         _direction = context.ReadValue<Vector2>();
+    }
+
+    private void OnSprint(InputAction.CallbackContext context)
+    {
+        if (!_isPlaying) return;
+
+        if (context.performed)
+        {
+            _isSprinting = true;
+            _toxicityController.MultiplyToxinExposureRate(2.0f);
+        } else if (context.canceled) {
+            _isSprinting = false;
+            _toxicityController.MultiplyToxinExposureRate(0.5f);
+        }
     }
 
     private void OnInteract(InputAction.CallbackContext context)
@@ -120,6 +143,8 @@ public class PlayerController : MonoBehaviour
             NotificationManager.Instance.CreateNotification("Kamu tidak memiliki antidote");
         }
     }
+
+    public void MultiplySpeed(float amount) => _currentSpeed = _maxSpeed * amount;
 
     private void OnGameStateChanged(GameState.State newState) {
         _isPlaying = newState == GameState.State.Playing;

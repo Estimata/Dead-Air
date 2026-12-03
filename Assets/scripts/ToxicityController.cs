@@ -43,6 +43,10 @@ public class ToxicityController : MonoBehaviour
         ToxicityChanged?.Invoke(_currentToxinLevel, _toxinTolerance);
     }
 
+    public void MultiplyToxinExposureRate(float amount) {
+        _toxinExposureRate *= amount;
+    }
+
     private void OnGameStateChanged(GameState.State newState)
     {
         if (

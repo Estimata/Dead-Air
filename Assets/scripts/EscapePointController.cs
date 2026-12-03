@@ -72,6 +72,8 @@ public class EscapePointController : MonoBehaviour, IInteractable
     {
         if (newState == GameState.State.Standby)
         {
+            _escapePointFound = false;
+            _isInteractedWith = false;
             PutEscapePointRandomly();
         }
     }
