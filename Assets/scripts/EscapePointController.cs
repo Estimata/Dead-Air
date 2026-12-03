@@ -65,6 +65,7 @@ public class EscapePointController : MonoBehaviour, IInteractable
     private void Escape()
     {
         _isInteractedWith = true;
+        _progressHandler.Reset();
         Escaped?.Invoke();
     }
 

@@ -5,8 +5,8 @@ public class CameraController : MonoBehaviour
 {
     [SerializeField] private InputSystem_Actions _controls;
 
-    private float _minZoom = 5f;
-    private float _maxZoom = 10f;
+    private float _minZoom = 10f;
+    private float _maxZoom = 20f;
 
     private void Awake() {
         _controls = new InputSystem_Actions();

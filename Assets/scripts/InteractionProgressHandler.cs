@@ -39,6 +39,12 @@ public class InteractionProgressHandler : MonoBehaviour
         _interactionIndicator.SetActive(false);
     }
 
+    public void Reset() {
+        _progress = 0;
+        _progressBar.value = 0f;
+        _isProgressing = false;
+    }
+
     public bool IsFinished()
     {
         return (
