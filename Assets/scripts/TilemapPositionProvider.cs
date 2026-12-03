@@ -21,4 +21,20 @@ public class TilemapPositionProvider : MonoBehaviour
 
         return positions;
     }
+
+    private void OnGameStateChanged(GameState.State newState)
+    {
+        if (newState == GameState.State.Standby)
+        {
+            TakenPositions.Clear();
+        }
+    }
+
+    private void OnEnable() {
+        GameState.StateChanged += OnGameStateChanged;
+    }
+
+    private void OnDisable() {
+        GameState.StateChanged -= OnGameStateChanged;
+    }
 }

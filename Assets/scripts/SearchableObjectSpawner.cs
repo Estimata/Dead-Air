@@ -10,9 +10,9 @@ public class SearchableObjectSpawner : MonoBehaviour
     [SerializeField] private GameObject _searchableObjectPrefab;
     [SerializeField] private TilemapPositionProvider _tilemapPositionProvider;
 
-    [SerializeField] private int _emptyObjectAmount = 5;
-    [SerializeField] private int _miscObjectAmount = 3;
-    [SerializeField] private int _antidoteAmount = 2;
+    [SerializeField] private int _emptyObjectAmount = 50;
+    [SerializeField] private int _miscObjectAmount = 30;
+    [SerializeField] private int _antidoteAmount = 20;
 
     private List<Vector3> _grassPositions = new();
 
@@ -63,5 +63,29 @@ public class SearchableObjectSpawner : MonoBehaviour
             _miscObjectAmount +
             _antidoteAmount + 1;
             // +1 is QuestItem
+    }
+
+    private void OnGameStateChanged(GameState.State newState)
+    {
+        if (newState == GameState.State.Standby)
+        {
+            DestroyAllSearchableObjects();
+        }
+    }
+
+    public void DestroyAllSearchableObjects()
+    {
+        for (int i = transform.childCount - 1; i >= 0; i--)
+        {
+            Destroy(transform.GetChild(i).gameObject);
+        }
+    }
+
+    private void OnEnable() {
+        GameState.StateChanged += OnGameStateChanged;
+    }
+
+    private void OnDisable() {
+        GameState.StateChanged -= OnGameStateChanged;
     }
 }

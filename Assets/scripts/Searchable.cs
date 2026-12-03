@@ -85,7 +85,7 @@ public class Searchable : MonoBehaviour, IInteractable
         if (_isInteractedWith) Destroy(_floatingSign);
     }
 
-    public bool IsHeldItemQuestItem() {
+    public bool IsHeldQuestItem() {
         return _heldItem == Item.QuestItem;
     }
 }

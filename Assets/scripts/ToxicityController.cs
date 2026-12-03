@@ -4,6 +4,7 @@ using System;
 public class ToxicityController : MonoBehaviour
 {
     public event Action<float, float> ToxicityChanged;
+    public event Action Dead;
     float _toxinTolerance = 1000;
     float _currentToxinLevel = 0;
     float _toxinExposureRate = 1;
@@ -21,6 +22,8 @@ public class ToxicityController : MonoBehaviour
         if (_isToxicExposureActive && _toxinImunityTimer <= 0) {
             _currentToxinLevel += _toxinExposureRate * Time.deltaTime;
             ToxicityChanged?.Invoke(_currentToxinLevel, _toxinTolerance);
+
+            if (_currentToxinLevel > _toxinTolerance) Dead?.Invoke();
         }
     }
 
@@ -42,25 +45,22 @@ public class ToxicityController : MonoBehaviour
 
     private void OnGameStateChanged(GameState.State newState)
     {
-        if (newState == GameState.State.Playing)
-        {
-            if (StageManager.CurrentStage == StageManager.Stage.Stage2)
-            {
-                StartToxicity(1);
-            } else if (StageManager.CurrentStage == StageManager.Stage.Stage3)
-            {
-                StartToxicity(1.5f);
-            } else if (StageManager.CurrentStage == StageManager.Stage.Stage4)
-            {
-                StartToxicity(2);
-            }
-        }
+        if (
+            newState == GameState.State.Playing &&
+            StageManager.CurrentStage != StageManager.Stage.Stage1
+        ) _isToxicExposureActive = true;
         else if (
             newState == GameState.State.Standby || 
             newState == GameState.State.Stopped || 
             newState == GameState.State.Win || 
             newState == GameState.State.Lose
-        ) StopToxicity();
+        ) {
+            StopToxicity();
+           if (newState == GameState.State.Standby) {
+                _currentToxinLevel = 0f;
+                ToxicityChanged?.Invoke(_currentToxinLevel, _toxinTolerance);
+           }
+        }
     }
 
     void OnEnable()

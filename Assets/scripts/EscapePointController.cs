@@ -64,8 +64,23 @@ public class EscapePointController : MonoBehaviour, IInteractable
 
     private void Escape()
     {
-        Debug.Log("Escape point reached!");
         _isInteractedWith = true;
         Escaped?.Invoke();
+    }
+
+    private void OnGameStateChanged(GameState.State newState)
+    {
+        if (newState == GameState.State.Standby)
+        {
+            PutEscapePointRandomly();
+        }
+    }
+
+    private void OnEnable() {
+        GameState.StateChanged += OnGameStateChanged;
+    }
+
+    private void OnDisable() {
+        GameState.StateChanged -= OnGameStateChanged;
     }
 }

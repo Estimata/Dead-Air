@@ -15,7 +15,7 @@ public class GameState: MonoBehaviour
     public static State CurrentState = State.Standby;
 
     public static event Action<State> StateChanged;
-
+    
     public void SetState(State newState)
     {
         if (CurrentState == newState)
@@ -25,6 +25,7 @@ public class GameState: MonoBehaviour
         StateChanged?.Invoke(CurrentState);
     }
 
+    public void ReturnStandby() => SetState(State.Standby);
     private void OnPopupOpened() => SetState(State.Stopped);
     private void OnPopupClosed() => SetState(State.Playing);
 

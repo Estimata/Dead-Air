@@ -28,4 +28,23 @@ public class AntidoteInventory : MonoBehaviour
     public bool HasAntidote() {
         return _current_antidote > 0;
     }
+
+    private void OnGameStateChanged(GameState.State newState)
+    {
+        if (newState == GameState.State.Standby)
+        {
+            _current_antidote = 0;
+            AntidoteChanged?.Invoke(_current_antidote);
+        }
+    }
+
+    void OnEnable()
+    {
+        GameState.StateChanged += OnGameStateChanged;
+    }
+
+    void OnDisable()
+    {
+        GameState.StateChanged -= OnGameStateChanged;
+    }
 }

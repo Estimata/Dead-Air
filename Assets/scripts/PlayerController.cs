@@ -31,6 +31,8 @@ public class PlayerController : MonoBehaviour
     }
 
     private void Update() {
+        if (!_isPlaying) return;
+
         switch (_direction) {
             case Vector2 v when v == Vector2.down:
                 _animator.SetInteger("Direction", 0);
@@ -56,6 +58,8 @@ public class PlayerController : MonoBehaviour
     }
 
     private void FixedUpdate() {
+        if (!_isPlaying) return;
+
         Vector2 velocity = _direction * Speed * Time.fixedDeltaTime;
         _body.MovePosition(_body.position + velocity);
     } 
@@ -119,13 +123,19 @@ public class PlayerController : MonoBehaviour
 
     private void OnGameStateChanged(GameState.State newState) {
         _isPlaying = newState == GameState.State.Playing;
+
+        if (newState == GameState.State.Standby)
+        {
+            transform.position = Vector3.zero;
+            _direction = Vector2.zero;
+        }
     }
 
     private void OnEnable() {
         _controls.Enable();
         GameState.StateChanged += OnGameStateChanged;
     }
-    
+
     private void OnDisable() {
         _controls.Disable();
         GameState.StateChanged -= OnGameStateChanged;

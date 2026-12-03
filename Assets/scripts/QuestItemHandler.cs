@@ -18,4 +18,19 @@ public class QuestItemHandler : MonoBehaviour
     {
         return _hasQuestItem;
     }
+
+    private void OnGameStateChanged(GameState.State newState)
+    {
+        if (newState == GameState.State.Standby) RemoveQuestItem();
+    }
+
+    void OnEnable()
+    {
+        GameState.StateChanged += OnGameStateChanged;
+    }
+
+    void OnDisable()
+    {
+        GameState.StateChanged -= OnGameStateChanged;
+    }
 }

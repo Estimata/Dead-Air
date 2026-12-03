@@ -41,7 +41,7 @@ public class StageManager : MonoBehaviour
 
         if (CurrentStage == Stage.Stage1 && _seachedCounter >= 5) {
             CurrentStage = Stage.Stage2;
-            _toxicityController.StartToxicity(1);
+            _toxicityController.StartToxicity(2.0f);
             PopupManager.Instance.ShowPopup("Cepat cari jalan keluar!");
             PopupManager.Instance.ShowPopup(
                 "Stage 2\n\n" +
@@ -50,9 +50,9 @@ public class StageManager : MonoBehaviour
             );
         }
 
-        if (CurrentStage == Stage.Stage3 && searchable.IsHeldItemQuestItem()) {
+        if (CurrentStage == Stage.Stage3 && searchable.IsHeldQuestItem()) {
             CurrentStage = Stage.Stage4;
-            _toxicityController.StartToxicity(2.0f);
+            _toxicityController.StartToxicity(3.0f);
             PopupManager.Instance.ShowPopup("Makluk aneh itu terus mengejarmu, berhati-hatilah!");
             PopupManager.Instance.ShowPopup(
                 "Stage 4\n\n" +
@@ -66,7 +66,7 @@ public class StageManager : MonoBehaviour
         if (CurrentStage == Stage.Stage2) {
             CurrentStage = Stage.Stage3;
             _searchableObjectSpawner.SpawnQuestSearchableObject();
-            _toxicityController.StartToxicity(1.5f);
+            _toxicityController.StartToxicity(4.5f);
             PopupManager.Instance.ShowPopup(
                 "Hati-hati, ada makluk aneh!\n" +
                 "Tapi sepertinya dia tidak mengejar jika kamu tidak mendekatinya"
@@ -80,13 +80,18 @@ public class StageManager : MonoBehaviour
         }
     }
 
-    private void OnEscaped()
-    {
+    private void OnEscaped() {
+        _seachedCounter = 0;
         _gameState.SetState(GameState.State.Win);
     }
-
+    private void OnDead() {
+        _seachedCounter = 0;
+        _gameState.SetState(GameState.State.Lose);
+    
+    }
     void OnEnable()
     {
+        _toxicityController.Dead += OnDead;
         _searchableObjectSpawner.Searched += OnSearchableSearched;
         _escapePointController.EscapePointFound += OnEscapePointFound;
         _escapePointController.Escaped += OnEscaped;
@@ -94,6 +99,7 @@ public class StageManager : MonoBehaviour
 
     void OnDisable()
     {
+        _toxicityController.Dead -= OnDead;
         _searchableObjectSpawner.Searched -= OnSearchableSearched;
         _escapePointController.EscapePointFound -= OnEscapePointFound;
         _escapePointController.Escaped -= OnEscaped;
