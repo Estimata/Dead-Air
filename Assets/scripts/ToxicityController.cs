@@ -36,6 +36,8 @@ public class ToxicityController : MonoBehaviour
         _isToxicExposureActive = false;
     }
 
+    public void IncreaseToxinLevel(float exposureRate) => _currentToxinLevel += exposureRate * Time.deltaTime; 
+
     public void NeutralizeToxicity()
     {
         _currentToxinLevel = 0;
