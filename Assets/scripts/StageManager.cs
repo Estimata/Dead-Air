@@ -55,7 +55,7 @@ public class StageManager : MonoBehaviour
         if (CurrentStage == Stage.Stage3 && searchable.IsHeldQuestItem()) {
             CurrentStage = Stage.Stage4;
             _enemySpawner.ChaseModeActivated();
-            _toxicityController.StartToxicity(3.0f);
+            _toxicityController.StartToxicity(5.0f);
             PopupManager.Instance.ShowPopup("Makluk aneh itu terus mengejarmu, berhati-hatilah!");
             PopupManager.Instance.ShowPopup(
                 "Stage 4\n\n" +

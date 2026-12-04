@@ -55,11 +55,14 @@ public class EscapePointController : MonoBehaviour, IInteractable
 
     private void PutEscapePointRandomly()
     {
+        int index = 0;
         do {
-            int index = UnityEngine.Random.Range(0, _grassPositions.Count);
+            index = UnityEngine.Random.Range(0, _grassPositions.Count);
             transform.position = _grassPositions[index];
 
         } while (_tilemapPositionProvider.TakenPositions.Contains(transform.position));
+    
+        _tilemapPositionProvider.TakenPositions.Add(_grassPositions[index]);
     }
 
     private void Escape()
